@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LæreHjelp</title>
+<style>
+body{font-family:Arial;margin:0;background:#f5f7fb}
+header{background:#2b59ff;color:white;padding:20px;text-align:center}
+nav{display:flex;gap:10px;justify-content:center;background:#1e3fd1;padding:10px}
+nav button{padding:10px 16px;border:none;border-radius:8px;cursor:pointer}
+section{display:none;padding:20px;max-width:900px;margin:auto}
+section.active{display:block}
+.card{background:white;padding:20px;border-radius:12px;box-shadow:0 4px 10px rgba(0,0,0,0.1);margin-bottom:20px}
+#chatBox{height:300px;overflow:auto;border:1px solid #ddd;padding:10px;border-radius:10px;margin-bottom:10px;background:#fafafa}
+.message{margin:6px 0}
+.ai{color:#1e3fd1}
+.user{font-weight:bold}
+input,button{font-size:16px}
+.quiz-option{display:block;margin:8px 0;padding:10px;border-radius:8px;border:1px solid #ddd;cursor:pointer}
+</style>
+</head>
+<body>
+
+<header>
+<h1>LæreHjelp</h1>
+<p>En nettside som hjelper deg å lære – uten å gi deg svaret direkte.</p>
+</header>
+
+<nav>
+<button onclick="show('chat')">AI LæreChat</button>
+<button onclick="show('quiz')">Quiz</button>
+<button onclick="show('pugging')">Puggehjelp</button>
+</nav>
+
+<section id="chat" class="active">
+<div class="card">
+<h2>AI LæreChat</h2>
+<div id="chatBox"></div>
+<input id="chatInput" placeholder="Still et spørsmål om skole..." style="width:70%">
+<button onclick="sendMessage()">Send</button>
+</div>
+</section>
+
+<section id="quiz">
+<div class="card">
+<h2>Quiz</h2>
+<p id="question"></p>
+<div id="options"></div>
+<p id="result"></p>
+</div>
+</section>
+
+<section id="pugging">
+<div class="card">
+<h2>Puggehjelp</h2>
+<p>Skriv noe du vil pugge:</p>
+<input id="studyInput" style="width:60%">
+<button onclick="addCard()">Lag puggekort</button>
+<div id="cards"></div>
+</div>
+</section>
+
+<script>
+function show(id){
+ document.querySelectorAll('section').forEach(s=>s.classList.remove('active'));
+ document.getElementById(id).classList.add('active');
+}
+
+function sendMessage(){
+ let input=document.getElementById('chatInput');
+ let box=document.getElementById('chatBox');
+ let msg=input.value;
+ if(!msg) return;
+
+ box.innerHTML+=`<div class='message user'>Du: ${msg}</div>`;
+
+ let hint="Tenk på hva spørsmålet egentlig spør om. Hvilket fag handler det om? Kan du bryte problemet opp i mindre deler?";
+
+ box.innerHTML+=`<div class='message ai'>AI: ${hint}</div>`;
+
+ input.value="";
+ box.scrollTop=box.scrollHeight;
+}
+
+const quiz=[
+{q:"Hva er hovedstaden i Norge?",a:["Oslo","Bergen","Trondheim"],correct:0},
+{q:"Hva er 5 × 6?",a:["11","30","56"],correct:1},
+{q:"Hvilket fag handler om planter og dyr?",a:["Biologi","Historie","Geografi"],correct:0}
+];
+
+let current=0;
+
+function loadQuiz(){
+ let q=quiz[current];
+ document.getElementById('question').textContent=q.q;
+ let options=document.getElementById('options');
+ options.innerHTML="";
+
+ q.a.forEach((opt,i)=>{
+ let btn=document.createElement('div');
+ btn.textContent=opt;
+ btn.className='quiz-option';
+ btn.onclick=()=>answer(i);
+ options.appendChild(btn);
+ });
+}
+
+function answer(i){
+ let q=quiz[current];
+ let res=document.getElementById('result');
+ if(i===q.correct){
+ res.textContent="Riktig!";
+ }else{
+ res.textContent="Ikke helt riktig – prøv å tenke litt til.";
+ }
+ current=(current+1)%quiz.length;
+ setTimeout(loadQuiz,1200);
+}
+
+loadQuiz();
+
+function addCard(){
+ let text=document.getElementById('studyInput').value;
+ if(!text) return;
+ let div=document.createElement('div');
+ div.className='card';
+ div.textContent=text;
+ document.getElementById('cards').appendChild(div);
+ document.getElementById('studyInput').value="";
+}
+</script>
+
+</body>
+</html>
